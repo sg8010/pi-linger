@@ -14,9 +14,12 @@ Linger **默认开启**：
 | --- | --- |
 | 用户真实提示 | 思考 / CoT 区块（`/linger thinking` 可显示） |
 | 助手真实文本 | 工具行（内置工具和自定义 custom tools）—— run 结束后 |
-| Pi 原生 `Working...` 行（始终开启，无法关闭） | 带 `U+2063` envelope 的操作型用户行 |
+| Pi 原生 `Working...` 行（始终开启，无法关闭） | 操作型 custom message（如 Codex 后台 shell 完成通知）—— run 结束后 |
+| — | 带 `U+2063` envelope 的操作型用户行 |
 
 Pi 工作期间工具行**不会**隐藏：参数流式输出、执行中的调用、部分结果、已结束的调用，在整轮 agent run 期间都留在屏幕上。当这一轮 run 结束（最终回答产出）后，本轮的所有工具行才收起为零高度，并在本 session 内保持收起。
+
+操作型 custom message 遵循同样的节奏：run 期间保留，run 结束后与工具行一起收起。需要查看时按 `Ctrl+O` 展开，再按一次收起。
 
 如果这一轮 run 是用户手动终止（abort）的，本轮工具行**不会**立即收起：被中断的工具调用过程会保留在屏幕上，直到下一次正常的 run 结束（或本 session 结束）时才一起收起，方便查看终止前发生了什么。
 
@@ -72,7 +75,7 @@ pi install git:github.com/sg8010/pi-linger
 Linger 使用 Pi 的展示层 seam：
 
 - 所有 `ToolExecutionComponent` 工具行都会被接管，包括任意第三方 custom tools
-- custom messages 和 custom entries 仍然显示
+- 操作型 custom message 在 run 结束后收起；普通 custom messages 和 custom entries 仍然显示
 - compaction / branch summary 仍然显示
 - `!` / `!!` 用户 bash 行仍然显示
 - `/export` 和 `/share` 序列化时会临时恢复标准展示

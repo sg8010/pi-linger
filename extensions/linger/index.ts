@@ -11,6 +11,8 @@
  *   - Pi's built-in Working... activity is always visible and cannot be turned off
  *   - thinking / CoT blocks are hidden by default; `/linger thinking` shows them
  *   - tool rows stay visible for the whole agent run, then collapse when it ends
+ *   - operational custom notices (e.g. background shell completions) follow the
+ *     same run window, then fold away; Ctrl+O reveals them again
  *   - operational user rows marked with U+2063 envelopes render at zero height
  *
  * Presentation only. Delivery, tool execution, model context, session storage,
@@ -48,6 +50,7 @@ import type {
 import { getAgentDir } from "@earendil-works/pi-coding-agent";
 import { getKeybindings, type AutocompleteItem } from "@earendil-works/pi-tui";
 import { installLingerAssistantLayout } from "./lib/assistant-layout.ts";
+import { installLingerOperationalCustomMessageLayout } from "./lib/operational-custom-message-layout.ts";
 import { installLingerOperationalUserLayout } from "./lib/operational-user-layout.ts";
 import { installLingerToolExecutionLayout } from "./lib/tool-execution-layout.ts";
 import { installLingerWorkingLock } from "./lib/working-lock.ts";
@@ -155,6 +158,12 @@ export default function (pi: ExtensionAPI) {
   );
   // Hide tool rows once they finish; keep in-flight rows visible.
   installLingerPresentationAdapter("tool-row", installLingerToolExecutionLayout);
+  // Fold operational custom notices (e.g. background shell completions) with
+  // the run's tool noise once it settles.
+  installLingerPresentationAdapter(
+    "operational-custom-message",
+    installLingerOperationalCustomMessageLayout,
+  );
   // Working... is non-optional chrome for this package.
   installLingerPresentationAdapter("working-lock", installLingerWorkingLock);
 
